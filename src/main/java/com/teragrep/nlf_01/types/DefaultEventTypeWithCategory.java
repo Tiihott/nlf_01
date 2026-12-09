@@ -89,7 +89,7 @@ public final class DefaultEventTypeWithCategory implements EventType {
     public String hostname() throws PluginException {
         final JsonObject record = parsedEvent.asJsonStructure().asJsonObject();
 
-        final ValidKey<String> validKey = new ValidStringKey(record, "_ResourceId");
+        final ValidKey<String> validKey = new ValidStringKey(record, "resourceId");
 
         return new ValidRFC5424Hostname(
                 "md5-".concat(new MD5Hash(validKey.value()).md5().concat("-").concat(new ASCIIString(new ResourceId(validKey.value()).resourceName()).withNonAsciiCharsRemoved()))
@@ -100,14 +100,14 @@ public final class DefaultEventTypeWithCategory implements EventType {
     public String appName() throws PluginException {
         final JsonObject record = parsedEvent.asJsonStructure().asJsonObject();
 
-        return new ValidRFC5424AppName(new ValidStringKey(record, "Category").value()).appName();
+        return new ValidRFC5424AppName(new ValidStringKey(record, "category").value()).appName();
     }
 
     @Override
     public long timestamp() throws PluginException {
         final JsonObject record = parsedEvent.asJsonStructure().asJsonObject();
 
-        final ValidKey<String> validKey = new ValidStringKey(record, "TimeGenerated");
+        final ValidKey<String> validKey = new ValidStringKey(record, "time");
 
         return new ValidRFC5424Timestamp(validKey.value()).validTimestamp();
     }

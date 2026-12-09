@@ -129,12 +129,12 @@ class DefaultEventTypeWithCategoryTest {
         Assertions.assertEquals("md5-3b489e09893cb975c160f2e87cb6bb52-resourceName", actualHostname);
         Assertions
                 .assertEquals(
-                        "{\"Category\":\"accounts\",\"ContainerId\":\"container-id\",\"Host\":\"host-1\",\"Level\":\"Debug\",\"OperationName\":\"operation-1\",\"ResultDescription\":\"description\",\"SourceSystem\":\"Azure\",\"TenantId\":\"12\",\"TimeGenerated\":\"2020-01-01T01:02:34.5678999Z\",\"_BilledSize\":1,\"_Internal_WorkspaceResourceId\":\"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\",\"_ResourceId\":\"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\"}",
+                        "{\"category\":\"accounts\",\"location\":\"location-1\",\"operationName\":\"job-operation\",\"properties\":{\"ContainerAppName\":\"container-app-name\",\"ContainerGroupId\":\"container-group-id\",\"ContainerGroupName\":\"container-group-name\",\"ContainerId\":\"container-id\",\"ContainerImage\":\"container-image\",\"ContainerName\":\"container-name\",\"EnvironmentName\":\"container-app-environment\",\"Log\":\"log-message\",\"RevisionName\":\"revision-1\",\"Stream\":\"stream-1\"},\"resourceId\":\"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\",\"time\":\"2020-01-01T01:23:34.5678999Z\",\"Tenant\":\"Tenant-1\"}",
                         actualMsg
                 );
         Assertions.assertEquals("12345678900", actualMsgId);
         Assertions.assertEquals(Severity.NOTICE, actualSeverity);
-        Assertions.assertEquals(1577840554567L, actualTimestamp);
+        Assertions.assertEquals(1577841814567L, actualTimestamp);
 
         final Map<String, Map<String, String>> sdElementMap = actualSDElements
                 .stream()
