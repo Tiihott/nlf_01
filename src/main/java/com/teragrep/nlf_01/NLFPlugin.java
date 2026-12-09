@@ -244,6 +244,31 @@ public final class NLFPlugin implements Plugin {
                 eventTypes
                         .add(new ContainerAppLogsWithCategoryType(parsedEvent, realHostname, componentNameForPartitions));
             }
+            else if (
+                !Set
+                        .of(
+                                "ContainerAppConsoleLogs", "ContainerAppSystemLogs", "SQLSecurityAuditEvents",
+                                "ActivityRuns", "PipelineRuns", "SandboxActivityRuns", "SandboxPipelineRuns"
+                        )
+                        .contains(category)
+            ) {
+                if (
+                    jsonObject.containsKey("resourceId")
+                            && jsonObject.get("resourceId").getValueType().equals(JsonValue.ValueType.STRING)
+                ) {
+                    final String resourceId = jsonObject.getString("resourceId");
+                    if (resourceId.contains("MICROSOFT.DATABRICKS")) {
+                        eventTypes
+                                .add(
+                                        new DefaultEventTypeWithCategory(
+                                                parsedEvent,
+                                                realHostname,
+                                                componentNameForPartitions
+                                        )
+                                );
+                    }
+                }
+            }
         }
 
         if (eventTypes.isEmpty()) {
