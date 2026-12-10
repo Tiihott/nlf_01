@@ -53,6 +53,7 @@ import com.teragrep.akv_01.event.metadata.partitionContext.EventPartitionContext
 import com.teragrep.akv_01.event.metadata.properties.EventPropertiesImpl;
 import com.teragrep.akv_01.event.metadata.systemProperties.EventSystemPropertiesImpl;
 import com.teragrep.akv_01.event.metadata.time.EnqueuedTimeImpl;
+import com.teragrep.akv_01.plugin.PluginException;
 import com.teragrep.nlf_01.fakes.FakeSourceable;
 import com.teragrep.nlf_01.types.DefaultEventTypeWithCategory;
 import com.teragrep.rlo_14.SDElement;
@@ -123,5 +124,34 @@ public class NLFPluginDatabricksWithCategoryTest {
                 .assertEquals(DefaultEventTypeWithCategory.class.getSimpleName(), sdElementMap.get("nlf_01@48577").get("eventType"));
 
         Assertions.assertTrue(sdElementMap.get("aer_event@48577").containsKey("properties"));
+    }
+
+    @Test
+    @DisplayName(
+        "Test NLFPlugin throws PluginException with invalid DatabricksAccounts that do not have a \"Type\" field but a \"category\" field and do not have \"MICROSOFT.DATABRICKS\" substring in \"resourceId\""
+    )
+    void testNlfPluginWithInvalidDatabricksAccounts() {
+        final String json = Assertions
+                .assertDoesNotThrow(
+                        () -> Files
+                                .readString(
+                                        Paths
+                                                .get(
+                                                        "src/test/resources/databricks/databricksaccountswithcategoryinvalid.json"
+                                                )
+                                )
+                );
+        final ParsedEvent parsedEvent = new ParsedEventFactory(
+                new UnparsedEventImpl(json, new EventPartitionContextImpl(new HashMap<>()), new EventPropertiesImpl(new HashMap<>()), new EventSystemPropertiesImpl(new HashMap<>()), new EnqueuedTimeImpl("2020-01-01T00:00:00"), new EventOffsetImpl("0"))
+        ).parsedEvent();
+
+        final NLFPlugin plugin = new NLFPlugin(new FakeSourceable());
+        final PluginException pluginException = Assertions
+                .assertThrows(PluginException.class, () -> plugin.syslogMessage(parsedEvent));
+        Assertions
+                .assertEquals(
+                        "java.lang.IllegalArgumentException: Event was not of expected log format or type was not found",
+                        pluginException.getMessage()
+                );
     }
 }
