@@ -50,11 +50,16 @@ import com.teragrep.akv_01.event.ParsedEventFactory;
 import com.teragrep.akv_01.event.UnparsedEventImpl;
 import com.teragrep.akv_01.event.metadata.offset.EventOffset;
 import com.teragrep.akv_01.event.metadata.offset.EventOffsetImpl;
+import com.teragrep.akv_01.event.metadata.offset.EventOffsetStub;
 import com.teragrep.akv_01.event.metadata.partitionContext.EventPartitionContext;
+import com.teragrep.akv_01.event.metadata.partitionContext.EventPartitionContextStub;
 import com.teragrep.akv_01.event.metadata.properties.EventProperties;
+import com.teragrep.akv_01.event.metadata.properties.EventPropertiesStub;
 import com.teragrep.akv_01.event.metadata.systemProperties.EventSystemProperties;
+import com.teragrep.akv_01.event.metadata.systemProperties.EventSystemPropertiesStub;
 import com.teragrep.akv_01.event.metadata.time.EnqueuedTime;
 import com.teragrep.akv_01.event.metadata.time.EnqueuedTimeImpl;
+import com.teragrep.akv_01.event.metadata.time.EnqueuedTimeStub;
 import com.teragrep.nlf_01.fakes.EventPartitionContextFake;
 import com.teragrep.nlf_01.fakes.EventPropertiesFake;
 import com.teragrep.nlf_01.fakes.EventSystemPropertiesFake;
@@ -129,7 +134,7 @@ class DefaultEventTypeWithCategoryTest {
         Assertions.assertEquals("md5-3b489e09893cb975c160f2e87cb6bb52-resourceName", actualHostname);
         Assertions
                 .assertEquals(
-                        "{\"category\":\"accounts\",\"location\":\"location-1\",\"operationName\":\"job-operation\",\"properties\":{\"ContainerAppName\":\"container-app-name\",\"ContainerGroupId\":\"container-group-id\",\"ContainerGroupName\":\"container-group-name\",\"ContainerId\":\"container-id\",\"ContainerImage\":\"container-image\",\"ContainerName\":\"container-name\",\"EnvironmentName\":\"container-app-environment\",\"Log\":\"log-message\",\"RevisionName\":\"revision-1\",\"Stream\":\"stream-1\"},\"resourceId\":\"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\",\"time\":\"2020-01-01T01:23:34.5678999Z\",\"Tenant\":\"Tenant-1\"}",
+                        "{\"Host\":\"host-1\",\"category\":\"accounts\",\"identity\":\"{}\",\"operationName\":\"job-operation\",\"operationVersion\":\"operationversion-1\",\"properties\":{\"ContainerAppName\":\"container-app-name\",\"ContainerGroupId\":\"container-group-id\",\"ContainerGroupName\":\"container-group-name\",\"ContainerId\":\"container-id\",\"ContainerImage\":\"container-image\",\"ContainerName\":\"container-name\",\"EnvironmentName\":\"container-app-environment\",\"Log\":\"log-message\",\"RevisionName\":\"revision-1\",\"Stream\":\"stream-1\"},\"resourceId\":\"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\",\"time\":\"2020-01-01T01:23:34.5678999Z\"}",
                         actualMsg
                 );
         Assertions.assertEquals("12345678900", actualMsgId);
@@ -156,6 +161,56 @@ class DefaultEventTypeWithCategoryTest {
                 );
 
         Assertions.assertEquals("timeEnqueued", sdElementMap.get("aer@48577").get("timestamp_source"));
+
+        Assertions
+                .assertEquals(DefaultEventTypeWithCategory.class.getSimpleName(), sdElementMap.get("nlf_01@48577").get("eventType"));
+    }
+
+    @Test
+    void testWithAllMetadataStubs() {
+        final ParsedEvent parsedEvent = testEvent(
+                "src/test/resources/accounts.json", new EventPartitionContextStub(), new EventPropertiesStub(),
+                new EventSystemPropertiesStub(), new EnqueuedTimeStub(), new EventOffsetStub()
+        );
+
+        final DefaultEventTypeWithCategory type = new DefaultEventTypeWithCategory(parsedEvent, "localhost", "aer");
+
+        final String actualAppName = Assertions.assertDoesNotThrow(type::appName);
+        final Facility actualFacility = Assertions.assertDoesNotThrow(type::facility);
+        final String actualHostname = Assertions.assertDoesNotThrow(type::hostname);
+        final String actualMsg = Assertions.assertDoesNotThrow(type::msg);
+        final String actualMsgId = Assertions.assertDoesNotThrow(type::msgId);
+        final Severity actualSeverity = Assertions.assertDoesNotThrow(type::severity);
+        final Long actualTimestamp = Assertions.assertDoesNotThrow(type::timestamp);
+        final Set<SDElement> actualSDElements = Assertions.assertDoesNotThrow(type::sdElements);
+
+        Assertions.assertEquals("accounts", actualAppName);
+        Assertions.assertEquals(Facility.AUDIT, actualFacility);
+        Assertions.assertEquals("md5-3b489e09893cb975c160f2e87cb6bb52-resourceName", actualHostname);
+        Assertions
+                .assertEquals(
+                        "{\"Host\":\"host-1\",\"category\":\"accounts\",\"identity\":\"{}\",\"operationName\":\"job-operation\",\"operationVersion\":\"operationversion-1\",\"properties\":{\"ContainerAppName\":\"container-app-name\",\"ContainerGroupId\":\"container-group-id\",\"ContainerGroupName\":\"container-group-name\",\"ContainerId\":\"container-id\",\"ContainerImage\":\"container-image\",\"ContainerName\":\"container-name\",\"EnvironmentName\":\"container-app-environment\",\"Log\":\"log-message\",\"RevisionName\":\"revision-1\",\"Stream\":\"stream-1\"},\"resourceId\":\"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\",\"time\":\"2020-01-01T01:23:34.5678999Z\"}",
+                        actualMsg
+                );
+        Assertions.assertEquals("", actualMsgId);
+        Assertions.assertEquals(Severity.NOTICE, actualSeverity);
+        Assertions.assertEquals(1577841814567L, actualTimestamp);
+
+        final Map<String, Map<String, String>> sdElementMap = actualSDElements
+                .stream()
+                .collect(Collectors.toMap((SDElement::getSdID), (sdElem) -> sdElem.getSdParams().stream().collect(Collectors.toMap(SDParam::getParamName, SDParam::getParamValue))));
+
+        Assertions.assertEquals("", sdElementMap.get("aer_partition@48577").get("fully_qualified_namespace"));
+        Assertions.assertEquals("", sdElementMap.get("aer_partition@48577").get("eventhub_name"));
+        Assertions.assertEquals("", sdElementMap.get("aer_partition@48577").get("partition_id"));
+        Assertions.assertEquals("", sdElementMap.get("aer_partition@48577").get("consumer_group"));
+
+        Assertions.assertEquals("", sdElementMap.get("aer_event@48577").get("offset"));
+        Assertions.assertEquals("", sdElementMap.get("aer_event@48577").get("enqueued_time"));
+        Assertions.assertEquals("", sdElementMap.get("aer_event@48577").get("partition_key"));
+        Assertions.assertEquals("{}", sdElementMap.get("aer_event@48577").get("properties"));
+
+        Assertions.assertEquals("generated", sdElementMap.get("aer@48577").get("timestamp_source"));
 
         Assertions
                 .assertEquals(DefaultEventTypeWithCategory.class.getSimpleName(), sdElementMap.get("nlf_01@48577").get("eventType"));

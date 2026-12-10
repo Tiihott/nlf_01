@@ -1,7 +1,9 @@
 {
+  "Host": "host-1",
   "category": "accounts",
-  "location": "location-1",
+  "identity": "{}",
   "operationName": "job-operation",
+  "operationVersion": "operationversion-1",
   "properties": {
     "ContainerAppName": "container-app-name",
     "ContainerGroupId": "container-group-id",
@@ -15,6 +17,5 @@
     "Stream": "stream-1"
   },
   "resourceId": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}",
-  "time": "2020-01-01T01:23:34.5678999Z",
-  "Tenant": "Tenant-1"
+  "time": "2020-01-01T01:23:34.5678999Z"
 }

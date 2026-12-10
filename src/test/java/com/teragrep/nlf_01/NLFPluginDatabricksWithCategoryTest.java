@@ -94,8 +94,9 @@ public class NLFPluginDatabricksWithCategoryTest {
         final SyslogMessage syslogMessage = syslogMessages.get(0);
         Assertions
                 .assertEquals(
-                        "{\n" + "  \"category\": \"accounts\",\n" + "  \"location\": \"location-1\",\n"
-                                + "  \"operationName\": \"job-operation\",\n" + "  \"properties\": {\n"
+                        "{\n" + "  \"Host\": \"host-1\",\n" + "  \"category\": \"accounts\",\n"
+                                + "  \"identity\": \"{}\",\n" + "  \"operationName\": \"job-operation\",\n"
+                                + "  \"operationVersion\": \"operationversion-1\",\n" + "  \"properties\": {\n"
                                 + "    \"ContainerAppName\": \"container-app-name\",\n"
                                 + "    \"ContainerGroupId\": \"container-group-id\",\n"
                                 + "    \"ContainerGroupName\": \"container-group-name\",\n"
@@ -106,8 +107,7 @@ public class NLFPluginDatabricksWithCategoryTest {
                                 + "    \"Log\": \"log-message\",\n" + "    \"RevisionName\": \"revision-1\",\n"
                                 + "    \"Stream\": \"stream-1\"\n" + "  },\n"
                                 + "  \"resourceId\": \"/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/MICROSOFT.DATABRICKS/{resourceProviderNamespace}/{resourceType}/{resourceName}\",\n"
-                                + "  \"time\": \"2020-01-01T01:23:34.5678999Z\",\n" + "  \"Tenant\": \"Tenant-1\"\n"
-                                + "}",
+                                + "  \"time\": \"2020-01-01T01:23:34.5678999Z\"\n" + "}",
                         syslogMessage.getMsg()
                 );
         Assertions.assertEquals("md5-3b489e09893cb975c160f2e87cb6bb52-resourceName", syslogMessage.getHostname());
