@@ -70,18 +70,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class NLFPluginDatabricksWithCategoryTest {
+final class NLFPluginDatabricksWithCategoryTest {
 
     @Test
     @DisplayName("Test NLFPlugin with DatabricksAccounts that do not have a \"Type\" field but a \"category\" field")
     void testNlfPluginWithDatabricksAccounts() {
         final String json = Assertions
-                .assertDoesNotThrow(
-                        () -> Files
-                                .readString(
-                                        Paths.get("src/test/resources/databricks/databricksaccountswithcategory.json")
-                                )
-                );
+                .assertDoesNotThrow(() -> Files.readString(Paths.get("src/test/resources/accounts.json")));
         final ParsedEvent parsedEvent = new ParsedEventFactory(
                 new UnparsedEventImpl(json, new EventPartitionContextImpl(new HashMap<>()), new EventPropertiesImpl(new HashMap<>()), new EventSystemPropertiesImpl(new HashMap<>()), new EnqueuedTimeImpl("2020-01-01T00:00:00"), new EventOffsetImpl("0"))
         ).parsedEvent();
@@ -132,15 +127,7 @@ public class NLFPluginDatabricksWithCategoryTest {
     )
     void testNlfPluginWithInvalidDatabricksAccounts() {
         final String json = Assertions
-                .assertDoesNotThrow(
-                        () -> Files
-                                .readString(
-                                        Paths
-                                                .get(
-                                                        "src/test/resources/databricks/databricksaccountswithcategoryinvalid.json"
-                                                )
-                                )
-                );
+                .assertDoesNotThrow(() -> Files.readString(Paths.get("src/test/resources/accounts_missing_keys.json")));
         final ParsedEvent parsedEvent = new ParsedEventFactory(
                 new UnparsedEventImpl(json, new EventPartitionContextImpl(new HashMap<>()), new EventPropertiesImpl(new HashMap<>()), new EventSystemPropertiesImpl(new HashMap<>()), new EnqueuedTimeImpl("2020-01-01T00:00:00"), new EventOffsetImpl("0"))
         ).parsedEvent();

@@ -87,7 +87,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-class DefaultEventTypeWithCategoryTest {
+final class DefaultEventTypeWithCategoryTest {
 
     private ParsedEvent testEvent(
             final String path,
